@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stt-dictator"
+version = "1.0.0"
+description = "Private, system-wide AI dictation for Windows"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "STT Dictator contributors" }]
+dependencies = [
+  "PySide6-Essentials>=6.7,<7",
+  "sounddevice>=0.4.7,<1",
+  "httpx>=0.27,<1",
+  "python-dotenv>=1.0,<2",
+  "tomli-w>=1.0,<2",
+  "pywin32>=306; platform_system == 'Windows'",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8,<9",
+  "pytest-qt>=4.4,<5",
+  "ruff>=0.6,<1",
+  "pyinstaller>=6.10,<7",
+]
+
+[project.scripts]
+stt-dictator = "stt_dictator.__main__:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

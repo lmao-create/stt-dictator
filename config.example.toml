@@ -1,0 +1,59 @@
+# STT Dictator settings. Copy to config.toml, or let the app create it.
+# Relative paths are resolved from this file's directory.
+
+[app]
+enabled = true
+hands_free_timeout_seconds = 300
+min_recording_ms = 250
+log_level = "INFO"
+
+[hotkey]
+# Examples: "right_ctrl", "caps_lock", "ctrl+alt+space", "f9"
+key = "right_ctrl"
+double_tap_ms = 280
+
+[audio]
+# Empty uses the Windows default microphone. Use a device index, full name,
+# or unique part of a name. The tray microphone menu updates this setting.
+device = ""
+block_ms = 100
+
+[transcription]
+# local = whisper.cpp, fully offline. groq/openai send audio to that provider.
+backend = "local"
+model_size = "small" # small or medium
+language = "en" # empty enables Whisper auto-detection
+executable = "bin/whisper-cli.exe"
+# Empty selects models/ggml-<model_size>.bin
+model_path = ""
+threads = 4
+request_timeout_seconds = 90
+groq_model = "whisper-large-v3-turbo"
+openai_model = "whisper-1"
+
+[llm]
+# Keep false with a local Whisper model for a completely offline fresh install.
+# To clean text offline, set enabled=true and provider="local", then run an
+# OpenAI-compatible local server such as Ollama or LM Studio.
+enabled = false
+provider = "local" # local, openai, anthropic, or groq
+model = "llama3.2:3b"
+# Empty uses the provider default. Local default: http://127.0.0.1:11434/v1/chat/completions
+endpoint = ""
+# Empty uses OPENAI_API_KEY, ANTHROPIC_API_KEY, GROQ_API_KEY, or LOCAL_LLM_API_KEY.
+api_key_env = ""
+request_timeout_seconds = 45
+max_tokens = 1024
+
+[clipboard]
+# false leaves the final transcript on the clipboard. true restores the prior
+# clipboard snapshot shortly after pasting (the final text is still inserted).
+restore_previous = false
+restore_delay_ms = 1000
+paste_delay_ms = 80
+
+[ui]
+position = "cursor" # cursor, top_center, or bottom_center
+opacity = 0.96
+font_size = 10
+show_idle = false

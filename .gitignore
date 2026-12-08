@@ -1,0 +1,25 @@
+# Secrets and user configuration
+.env
+config.toml
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+.tools/
+.downloads/
+*.egg-info/
+build/
+dist/
+
+# Runtime data
+logs/
+*.wav
+
+# Large local speech models and binaries
+models/*.bin
+models/*.download
+bin/whisper*.exe
+bin/*.dll
