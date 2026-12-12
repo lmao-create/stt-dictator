@@ -246,6 +246,10 @@ class WindowsKeyboardHook:
         self._start_error: Exception | None = None
         self._stopping = threading.Event()
 
+    def update_hotkey(self, spec: HotkeySpec) -> None:
+        # Replace, rather than mutate, so the hook thread never observes a partial reset.
+        self._tracker = HotkeyTracker(spec)
+
     def start(self) -> None:
         if self._thread and self._thread.is_alive():
             return

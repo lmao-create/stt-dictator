@@ -27,6 +27,7 @@ class TrayIcon(QSystemTrayIcon):
         log_path,
         on_enabled: Callable[[bool], None],
         on_hands_free: Callable[[], None],
+        on_settings: Callable[[], None],
         on_quit: Callable[[], None],
     ):
         super().__init__(create_icon())
@@ -63,6 +64,8 @@ class TrayIcon(QSystemTrayIcon):
             self.backend_actions[value] = action
         self.menu.addSeparator()
 
+        settings_dialog_action = self.menu.addAction("Settings…")
+        settings_dialog_action.triggered.connect(on_settings)
         settings_action = self.menu.addAction("Open settings file")
         settings_action.triggered.connect(lambda: os.startfile(str(self.store.path)))  # type: ignore[attr-defined]
         logs_action = self.menu.addAction("Open log file")
@@ -131,6 +134,15 @@ class TrayIcon(QSystemTrayIcon):
             self.startup_action.setChecked(not enabled)
             self.startup_action.blockSignals(False)
             self.notify(str(exc), error=True)
+
+    def apply_settings(self, config: Config) -> None:
+        self.config = config
+        self.setToolTip(f"{APP_NAME} — {config.hotkey.key}")
+        self.enabled_action.blockSignals(True)
+        self.enabled_action.setChecked(config.app.enabled)
+        self.enabled_action.blockSignals(False)
+        for backend, action in self.backend_actions.items():
+            action.setChecked(backend == config.transcription.backend)
 
     def set_activity(self, activity: str, hands_free: bool = False) -> None:
         self.setIcon(create_icon(activity))

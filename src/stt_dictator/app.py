@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import ctypes
 import logging
 import sys
@@ -21,6 +22,7 @@ from .hotkey import HotkeyTracker, WindowsKeyboardHook, parse_hotkey
 from .logging_config import configure_logging
 from .ui.icon import create_icon
 from .ui.pill import StatusPill
+from .ui.settings import SettingsDialog
 from .ui.tray import TrayIcon
 
 log = logging.getLogger(__name__)
@@ -91,6 +93,25 @@ def main(argv: list[str] | None = None) -> int:
             config.clipboard.restore_delay_ms,
             config.clipboard.paste_delay_ms,
         )
+        def apply_settings(updated) -> None:
+            updated.path = store.path
+            updated.validate()
+            store.save(updated)
+            for section in ("app", "hotkey", "audio", "transcription", "llm", "clipboard", "ui"):
+                setattr(config, section, copy.deepcopy(getattr(updated, section)))
+            keyboard.update_hotkey(parse_hotkey(config.hotkey.key))
+            controller.apply_settings(config)
+            tray.apply_settings(config)
+
+        def open_settings() -> None:
+            controller.set_input_suspended(True)
+            dialog = SettingsDialog(config, apply_settings)
+            dialog.setWindowIcon(create_icon())
+            try:
+                dialog.exec()
+            finally:
+                controller.set_input_suspended(False)
+
         controller: DictationController
         tray = TrayIcon(
             config,
@@ -98,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
             log_path,
             on_enabled=lambda enabled: controller.set_enabled(enabled),
             on_hands_free=lambda: controller.toggle_hands_free(),
+            on_settings=open_settings,
             on_quit=app.quit,
         )
         controller = DictationController(config, store, pill, tray, inserter)

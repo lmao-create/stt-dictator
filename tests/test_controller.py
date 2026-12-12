@@ -44,6 +44,9 @@ class Pill:
     def show_idle(self):
         self.statuses.append(("Idle", "idle"))
 
+    def apply_settings(self, config):
+        self.ui_config = config
+
 
 class Inserter:
     def update_settings(self, *args):
@@ -189,3 +192,23 @@ def test_standalone_ctrl_with_chord_hotkey_cancels_after_disambiguation(controll
     controller.handle_key_event(event)
     assert controller._chord_cancel_timer.isActive()
     qtbot.waitUntil(lambda: controller.state == State.IDLE, timeout=1000)
+
+
+def test_settings_dialog_suspends_global_input(controller):
+    controller.set_input_suspended(True)
+    controller.handle_key_event(press())
+    assert controller.state == State.IDLE
+    controller.set_input_suspended(False)
+    controller.handle_key_event(press())
+    assert controller.state == State.RECORDING
+
+
+def test_apply_settings_updates_hotkey_and_enabled_state(controller):
+    updated = Config(path=controller.config.path)
+    updated.hotkey.key = "f9"
+    updated.app.enabled = False
+    updated.ui.show_idle = True
+    controller.apply_settings(updated)
+    assert controller.hotkey_spec.trigger == "f9"
+    assert controller.enabled is False
+    assert controller.pill.ui_config.show_idle is True

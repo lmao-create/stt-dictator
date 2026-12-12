@@ -82,6 +82,7 @@ class DictationController(QObject):
         self._workers: dict[int, PipelineWorker] = {}
         self._worker_threads: dict[int, threading.Thread] = {}
         self._shutting_down = False
+        self._input_suspended = False
 
         self._chord_cancel_timer = QTimer(self)
         self._chord_cancel_timer.setSingleShot(True)
@@ -99,7 +100,7 @@ class DictationController(QObject):
         self.pill.show_idle()
 
     def handle_key_event(self, event: KeyEvent) -> None:
-        if self._shutting_down:
+        if self._shutting_down or self._input_suspended:
             return
         # Injected Ctrl+V is filtered by the native hook, so this only observes physical input.
         if not self.enabled:
@@ -287,6 +288,23 @@ class DictationController(QObject):
             self._recorder = None
         self._reset_idle()
         self._show_transient("Cancelled", "idle")
+
+    def set_input_suspended(self, suspended: bool) -> None:
+        self._input_suspended = suspended
+        if suspended:
+            self.cancel()
+
+    def apply_settings(self, config: Config) -> None:
+        self.config = config
+        self.hotkey_spec = parse_hotkey(config.hotkey.key)
+        self.enabled = config.app.enabled
+        self.pill.apply_settings(config.ui)
+        self.inserter.update_settings(
+            config.clipboard.restore_previous,
+            config.clipboard.restore_delay_ms,
+            config.clipboard.paste_delay_ms,
+        )
+        logging.getLogger().setLevel(getattr(logging, config.app.log_level.upper(), logging.INFO))
 
     def set_enabled(self, enabled: bool) -> None:
         if self.enabled == enabled:
